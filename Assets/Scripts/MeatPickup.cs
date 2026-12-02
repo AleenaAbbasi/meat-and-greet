@@ -56,7 +56,7 @@ public class MeatPickup : MonoBehaviour
         }
 
         //landed: wait for the player to walk over it.
-        TopDownPlayerMovement player = TopDownPlayerMovement.Active;
+        PlayerController player = PlayerController.Active;
         if (player == null) return;
         if (Vector2.Distance(player.FeetPosition, ground) <= pickupRadius)
             Collect();
@@ -74,5 +74,6 @@ public class MeatPickup : MonoBehaviour
         }
         //Debug.Log("+" + count + " meat collected");
         GameAnalytics.Record("meatCollected", "count", count);
+        if (GameManager.Instance != null) GameManager.Instance.MeatCollected(count);   //3 pieces = +3 meat
     }
 }

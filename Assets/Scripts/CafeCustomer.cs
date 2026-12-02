@@ -15,7 +15,6 @@ public class CafeCustomer : MonoBehaviour, Interactable
 
     //Anomaly settings for its prefab!
     public bool isAnomaly;               //is yes if anomaly prefab
-    bool strikeGiven;   //so one anomaly only ever gives one strike
     public MeatPickup meatPrefab;        //meat drop when anomaly killed
     public int meatCount = 3;            //3 meat pieces drop when anomaly killed
     public float walkAnimSpeed = 0.5f;   //animator speed while walking (1 = 12 frames per second)
@@ -141,7 +140,12 @@ public class CafeCustomer : MonoBehaviour, Interactable
         else if (state == State.Leaving)
         {
             if (FollowPath())
+            {
+                //an anomaly made it out the door alive. (You can still kill it on its way out.)
+                if (isAnomaly && GameManager.Instance != null)
+                    GameManager.Instance.AnomalyEscaped(order.served);
                 Destroy(gameObject);
+            }
         }
 
         Animate();
@@ -149,15 +153,13 @@ public class CafeCustomer : MonoBehaviour, Interactable
 
     void Leave()
     {
-        //an anomaly walked out alive (and wasn't already a strike for being served)
-        if (isAnomaly && !strikeGiven)
-        {
-            strikeGiven = true;
-            FindFirstObjectByType<PlayerInteractor>()?.AddStrike("Anomaly slipped away...");
-        }
+        //a normal customer got up hungry: -1 coin
+        if (!isAnomaly && !order.served && GameManager.Instance != null)
+            GameManager.Instance.CustomerLeftUnserved();
+
         state = State.Leaving;
         OrderManager.Remove(order);
-        spawner.CustomerLeft(table, order.served);   //dirty if served, clean if not
+        spawner.CustomerLeft(table, order.served, isAnomaly);   //dirty if served, clean if not
         WalkTo(door);
     }
 
@@ -227,8 +229,11 @@ public class CafeCustomer : MonoBehaviour, Interactable
         if (state != State.Leaving)
         {
             OrderManager.Remove(order);
-            spawner.CustomerLeft(table, false);
+            spawner.CustomerLeft(table, false, isAnomaly);
         }
+
+        //sanity: -1/3 for a normal customer, +1/8 for an anomaly (numbers live in GameManager)
+        if (GameManager.Instance != null) GameManager.Instance.Killed(isAnomaly);
 
         //1. killed a normal customer by mistake.
         if (!isAnomaly)
@@ -257,12 +262,13 @@ public class CafeCustomer : MonoBehaviour, Interactable
     }
 
     // E works on a seated customer who hasn't been served yet.
-    public bool CanInteract(PlayerInteractor player)
+    public bool CanInteract(PlayerController player)
     {
         return state == State.Seated && !order.served;
     }
 
-    public void Interact(PlayerInteractor player)
+    //serving an anomaly costs nothing right now: you pay -3 coins when you clean its table.
+    public void Interact(PlayerController player)
     {
         if (!player.holdingPlate)
         {
@@ -274,12 +280,5 @@ public class CafeCustomer : MonoBehaviour, Interactable
         OrderManager.MarkServed(order);
         TableVisuals.Get(table)?.SetPlate(true);
         timer = eatSeconds;   // now leave in 5 seconds
-
-        //served an anomaly by accident
-        if (isAnomaly)
-        {
-            strikeGiven = true;
-            player.AddStrike("You shouldn't have served it");
-        }
     }
 }
