@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-//one customer. Walks from the door to its table, orders, waits, then walks out.
-//leaves 5 seconds after being served, or after 20 seconds if nobody serves it.
-//the look comes from a 3x4 sprite sheet (48x64 frames). Rows: front, left, right, back.
+
 public class CafeCustomer : MonoBehaviour, Interactable
 {
     public enum State { Entering, Seated, Leaving }
