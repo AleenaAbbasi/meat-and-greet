@@ -4,12 +4,12 @@ using UnityEngine.Tilemaps;
 using UnityEngine.InputSystem;
 #endif
 
-//THE player script. Replaces TopDownPlayerMovement + PlayerSpriteAnimator + PlayerInteractor,
-//so the player has ONE Update (input, actions, animation) and ONE FixedUpdate (physics movement).
+//the all in one player script
+//1 Update func (input, actions, animation) 1 FixedUpdate func (physics movement).
 //
 //PLAYER CONTROLS:
 // WASD / arrows = move
-// E = use the closest thing nearby (counter: pick up plate, customer: serve)
+// E = use the closest thing nearby for picking and srving orders
 // Q = clean the closest dirty table
 // F = kill the nearest customer or anomaly
 // R = restart after game over (handled by the GameManager)
@@ -77,8 +77,7 @@ public class PlayerController : MonoBehaviour
         spawner = FindFirstObjectByType<CafeCustomerSpawner>();
     }
 
-    // ---------- the one Update ----------
-
+    
     void Update()
     {
         if (heldPlateVisual != null) heldPlateVisual.SetActive(holdingPlate);
@@ -125,7 +124,7 @@ public class PlayerController : MonoBehaviour
         body.linearVelocity = step / Time.fixedDeltaTime;
     }
 
-    // ---------- movement ----------
+    // movement direcitons (wasd or up down left right)
 
     void ReadMoveInput()
     {
@@ -171,7 +170,7 @@ public class PlayerController : MonoBehaviour
         return walkableArea.HasTile(walkableArea.WorldToCell(new Vector3(x, y, 0f)));
     }
 
-    // ---------- animation (was PlayerSpriteAnimator) ----------
+    //animation movemnt
 
     void Animate()
     {
@@ -186,7 +185,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // ---------- actions (was PlayerInteractor) ----------
+    //players actions each key
 
     void PressE()
     {

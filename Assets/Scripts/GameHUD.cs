@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-//put this on the Canvas. It only DISPLAYS numbers, it has no Update of its own:
 //the GameManager calls these methods whenever something changes.
 public class GameHUD : MonoBehaviour
 {
@@ -16,7 +15,7 @@ public class GameHUD : MonoBehaviour
 
     [Header("Bottom")]
     public Slider sanityBar;
-    public Image sanityFill;                  //the Fill image inside the slider (optional, for the colour)
+    public Image sanityFill;                  //the Fill image inside the slider
     public Color sanityFull = new Color(0.35f, 0.85f, 0.4f);
     public Color sanityEmpty = new Color(0.85f, 0.2f, 0.2f);
 
