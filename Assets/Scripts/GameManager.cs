@@ -13,6 +13,7 @@ public class GameManager : MonoBehaviour
     public float roundSeconds = 180f;      //3 minutes
 
     [Header("Coins")]
+    public int startingCoins = 10;
     public int coinsForCleanTable = 3;     //cleaned a normal customer's table
     public int coinsServedAnomaly = -3;    //cleaned the table of an anomaly you served
     public int coinsUnservedLeft = -1;     //normal customer walked out without food
@@ -39,6 +40,7 @@ public class GameManager : MonoBehaviour
         Instance = this;
         Time.timeScale = 1f;   //in case the last round ended frozen
         TimeLeft = roundSeconds;
+        Coins = startingCoins; 
     }
 
     void OnDestroy()
@@ -121,11 +123,35 @@ public class GameManager : MonoBehaviour
 
     // ---------- helpers ----------
 
-    void AddCoins(int amount)
+    public void AddCoins(int amount)
     {
         if (IsOver || amount == 0) return;
-        Coins += amount;
+        Coins = Mathf.Max(0, Coins + amount);
         if (hud != null) hud.SetCoins(Coins);
+    }
+
+    // Returns false (and changes nothing) if the player can't afford it.
+    public bool TrySpendCoins(int amount)
+    {
+        if (IsOver || amount > Coins) return false;
+        Coins -= amount;
+        if (hud != null) hud.SetCoins(Coins);
+        return true;
+    }
+
+    public bool TrySpendMeat(int amount)
+    {
+        if (IsOver || amount > Meat) return false;
+        Meat -= amount;
+        if (hud != null) hud.SetMeat(Meat);
+        return true;
+    }
+
+    public void AddMeat(int amount)
+    {
+        if (IsOver) return;
+        Meat += amount;
+        if (hud != null) hud.SetMeat(Meat);
     }
 
     void LoseSanity(float amount, string reason)

@@ -7,6 +7,7 @@ public class Order
     public int id;
     public int table;
     public bool served;
+    public int dish;   //0,1 or 2
 }
 
 //keeps a list of all active orders and prints it whenever it changes.
@@ -29,6 +30,7 @@ public static class OrderManager
         Order order = new Order();
         order.id = nextId;
         order.table = table;
+        order.dish = Random.Range(0, 3);
         nextId++;
 
         activeOrders.Add(order);
