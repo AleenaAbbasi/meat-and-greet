@@ -23,6 +23,7 @@ public class CafeCustomerSpawner : MonoBehaviour
     CafeNavGrid grid;
     TableState[] tables;
     bool[] servedAnomalyAt;   //true while a table is dirty because an anomaly was served there
+    int[] payoutAt;   //coins this table pays when cleaned (0 if the wrong dish was served)
     float timer;
     int customersSpawned;
     int nextAnomalyAt;
@@ -36,6 +37,7 @@ public class CafeCustomerSpawner : MonoBehaviour
         //every table starts clean.
         tables = new TableState[seats.Length];
         servedAnomalyAt = new bool[seats.Length];
+        payoutAt = new int[seats.Length];
         for (int i = 0; i < tables.Length; i++)
             tables[i] = TableState.Clean;
 
@@ -45,6 +47,12 @@ public class CafeCustomerSpawner : MonoBehaviour
 
         customersSpawned = 0;
         nextAnomalyAt = Random.Range(1, firstAnomalyMax + 1);
+    }
+
+    //called by the customer when a plate is served
+    public void SetPayout(int table, int payout)
+    {
+        payoutAt[table] = payout;
     }
 
     void Update()
@@ -119,6 +127,7 @@ public class CafeCustomerSpawner : MonoBehaviour
             tables[table] = TableState.Clean;
             visuals?.SetDirty(false);
             //Debug.Log("[Table] Table " + (table + 1) + " is free (customer was not served)");
+            payoutAt[table] = 0;
         }
     }
 
@@ -138,8 +147,9 @@ public class CafeCustomerSpawner : MonoBehaviour
                 tables[i] = TableState.Clean;
                 visuals?.SetDirty(false);
                 //Debug.Log("[Table] Table " + (i + 1) + " cleaned");
-                if (GameManager.Instance != null) GameManager.Instance.TableCleaned(servedAnomalyAt[i]);   //+3 normal, -3 anomaly
+                if (GameManager.Instance != null) GameManager.Instance.TableCleaned(servedAnomalyAt[i], payoutAt[i]);
                 servedAnomalyAt[i] = false;
+                payoutAt[i] = 0;
                 return true;
             }
         }

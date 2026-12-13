@@ -268,15 +268,28 @@ public class CafeCustomer : MonoBehaviour, Interactable
     //serving an anomaly costs nothing right now: you pay -3 coins when you clean its table.
     public void Interact(PlayerController player)
     {
-        if (!player.holdingPlate)
-        {
-            //Debug.Log("[Order] Table " + (table + 1) + " wants a " + OrderManager.Dish + ". Pick one up at the counter (E).");
-            return;
-        }
+        if (!player.holdingPlate) return;
 
+        int servedDish = player.heldDish;               //remember it before clearing
+        bool correct = servedDish == order.dish;
         player.holdingPlate = false;
+        player.heldDish = -1;
+
         OrderManager.MarkServed(order);
-        TableVisuals.Get(table)?.SetPlate(true);
-        timer = eatSeconds;   // now leave in 5 seconds
+        TableVisuals.Get(table)?.ShowDish(servedDish);  //replaces SetPlate(true)
+        timer = eatSeconds;
+
+        if (isAnomaly) return;   //anomalies accept any plate
+
+        if (correct)
+        {
+            spawner.SetPayout(table, DishData.Get(order.dish).payout);
+        }
+        else
+        {
+            spawner.SetPayout(table, 0);
+            if (GameManager.Instance != null) GameManager.Instance.WrongDishServed();
+            Debug.Log("Wrong dish! -1 coin");
+        }
     }
 }

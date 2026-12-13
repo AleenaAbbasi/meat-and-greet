@@ -15,6 +15,7 @@ public class GameManager : MonoBehaviour
     public int coinsForCleanTable = 3;     //cleaned a normal customer's table
     public int coinsServedAnomaly = -3;    //cleaned the table of an anomaly you served
     public int coinsUnservedLeft = -1;     //normal customer walked out without food
+    public int coinsWrongDish = -1;        //served the wrong dish to a normal customer
 
     [Header("Sanity (1 = full bar)")]
     public float sanityKillCustomer = 1f / 3f;     //lost for killing a normal customer
@@ -30,6 +31,7 @@ public class GameManager : MonoBehaviour
     public float Sanity { get; private set; } = 1f;
     public float TimeLeft { get; private set; }
     public bool IsOver { get; private set; }
+    public bool ShopOpen { get; private set; }
 
     int mistakes;   //sanity hits this round, sent to analytics as "strikes"
 
@@ -77,12 +79,33 @@ public class GameManager : MonoBehaviour
         if (hud != null) hud.SetTimer(TimeLeft);
     }
 
+    public void OpenShop()
+    {
+        if (IsOver || ShopOpen) return;
+        ShopOpen = true;
+        Time.timeScale = 0f;   // freezes customers, timers, spawner
+    }
+
+    public void CloseShop()
+    {
+        if (!ShopOpen) return;
+        ShopOpen = false;
+        if (!IsOver) Time.timeScale = 1f;
+    }
+
     //in gameplay options:
 
     //player pressed Q on a dirty table.
-    public void TableCleaned(bool servedAnomalyHere)
+    //player pressed Q on a dirty table. payout = coins for the dish that was served there.
+    public void TableCleaned(bool servedAnomalyHere, int payout)
     {
-        AddCoins(servedAnomalyHere ? coinsServedAnomaly : coinsForCleanTable);
+        AddCoins(servedAnomalyHere ? coinsServedAnomaly : payout);
+    }
+
+    //served the wrong dish to a normal customer.
+    public void WrongDishServed()
+    {
+        AddCoins(coinsWrongDish);
     }
 
     //a normal customer got up without being served.
