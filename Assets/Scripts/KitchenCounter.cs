@@ -47,14 +47,21 @@ public class KitchenCounter : MonoBehaviour, Interactable
         return false;   //counter full
     }
 
-    //E works only with empty hands and at least one dish on the counter.
+    //E with empty hands: pick up a dish. E while holding a dish: put it back (if there is a free spot).
     public bool CanInteract(PlayerController player)
     {
-        return !player.holdingPlate && Count > 0;
+        if (player.holdingPlate) return player.heldDish >= 0 && HasSpace;
+        return Count > 0;
     }
 
     public void Interact(PlayerController player)
     {
+        if (player.holdingPlate)
+        {
+            PutBack(player);
+            return;
+        }
+
         //find the filled slot closest to the player
         int best = -1;
         float bestDistance = Mathf.Infinity;
@@ -75,5 +82,31 @@ public class KitchenCounter : MonoBehaviour, Interactable
         player.heldDish = slotDish[best];     //the held plate shows the exact same dish
         slotDish[best] = -1;
         slotRenderers[best].enabled = false;
+    }
+
+    //puts the held dish on the free spot closest to the player. No meat is refunded, the dish just waits there again.
+    void PutBack(PlayerController player)
+    {
+        int best = -1;
+        float bestDistance = Mathf.Infinity;
+        for (int i = 0; i < slotDish.Length; i++)
+        {
+            if (slotDish[i] != -1) continue;
+
+            float distance = Vector2.Distance(slotRenderers[i].transform.position, player.transform.position);
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = i;
+            }
+        }
+        if (best == -1) return;   //counter full
+
+        slotDish[best] = player.heldDish;
+        slotRenderers[best].sprite = DishData.Get(player.heldDish).sprite;
+        slotRenderers[best].enabled = true;
+
+        player.holdingPlate = false;
+        player.heldDish = -1;
     }
 }

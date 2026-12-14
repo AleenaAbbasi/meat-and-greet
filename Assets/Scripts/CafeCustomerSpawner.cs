@@ -15,8 +15,16 @@ public class CafeCustomerSpawner : MonoBehaviour
     public Tilemap floor;               
 
     public float firstDelay = 1f; //delay before 1st cusotmer spawn
-    public float minGap = 2f;           //buffer time in seconds between customers
-    public float maxGap = 5f;
+                                  //public float minGap = 2f;           //buffer time in seconds between customers
+                                  //public float maxGap = 5f;
+
+    [Header("Pace (start of round -> end of round)")]
+    public Vector2 gapAtStart = new Vector2(5f, 8f);    //seconds between customers (min, max) at the start
+    public Vector2 gapAtEnd = new Vector2(1.5f, 3f);    //and at the end
+    public float waitMultiplierAtStart = 1.5f;          //customers wait 1.5x their prefab's Wait Seconds
+    public float waitMultiplierAtEnd = 0.6f;            //and 0.6x near the end
+
+
     public Vector2 feetClearance = new Vector2(0.6f, 0.3f);
     public int firstAnomalyMax = 5;      //first anomaly is customer number 1 to this
 
@@ -68,7 +76,10 @@ public class CafeCustomerSpawner : MonoBehaviour
         }
 
         SpawnCustomer(table);
-        timer = Random.Range(minGap, maxGap);
+        //timer = Random.Range(minGap, maxGap);
+
+        Vector2 gap = Vector2.Lerp(gapAtStart, gapAtEnd, Progress());
+        timer = Random.Range(gap.x, gap.y);
     }
 
     //returns a random clean table, or -1 if there is none.
@@ -95,6 +106,7 @@ public class CafeCustomerSpawner : MonoBehaviour
         if (anomaly)
         {
             customer = Instantiate(anomalyPrefab, transform.position, Quaternion.identity);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayAnomalyEnter();
             Debug.Log("Customer In!!");
             nextAnomalyAt = customersSpawned + Random.Range(3, 7);   //next one in 3 to 6 customers
             //Debug.Log("[Spawner] Anomaly arrived (customer #" + customersSpawned + ")");
@@ -104,7 +116,9 @@ public class CafeCustomerSpawner : MonoBehaviour
         {
             look = customerSheets[Random.Range(0, customerSheets.Length)];
             customer = Instantiate(customerPrefab, transform.position, Quaternion.identity);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayCustomerEnter();
         }
+        customer.waitSeconds *= Mathf.Lerp(waitMultiplierAtStart, waitMultiplierAtEnd, Progress());
         tables[table] = TableState.Occupied;
         customer.Init(this, grid, look, table, seats[table].position, transform.position);
     }
@@ -157,6 +171,8 @@ public class CafeCustomerSpawner : MonoBehaviour
     }
 
     //green circle = entrance, cyan circles = seats (only in the scene view)
+
+    float Progress() => GameManager.Instance != null ? GameManager.Instance.Progress : 0f;
     void OnDrawGizmos()
     {
         Gizmos.color = Color.green;

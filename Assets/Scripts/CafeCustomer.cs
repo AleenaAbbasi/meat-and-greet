@@ -132,6 +132,8 @@ public class CafeCustomer : MonoBehaviour, Interactable
         else if (state == State.Seated)
         {
             timer -= Time.deltaTime;
+            if (!order.served && waitSeconds > 0f)
+                order.patience = Mathf.Clamp01(timer / waitSeconds);   //drives the order card bar
             if (timer <= 0f)
                 Leave();
         }
@@ -218,6 +220,12 @@ public class CafeCustomer : MonoBehaviour, Interactable
         int i = row * Columns + column;
         if (frames != null && i < frames.Length)
             spriteRenderer.sprite = frames[i];
+    }
+
+    //safety net: however a customer disappears (killed, walked out), its order and order card go with it
+    void OnDestroy()
+    {
+        if (order != null) OrderManager.Remove(order);
     }
 
     //when the player pressed F near a customer/anomaly

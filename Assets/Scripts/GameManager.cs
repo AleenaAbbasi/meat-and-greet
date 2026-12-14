@@ -33,6 +33,8 @@ public class GameManager : MonoBehaviour
     public bool IsOver { get; private set; }
     public bool ShopOpen { get; private set; }
 
+    public float Progress => roundSeconds > 0f ? 1f - TimeLeft / roundSeconds : 0f;   //0 at round start, 1 at the end
+
     int mistakes;   //sanity hits this round, sent to analytics as "strikes"
 
     void Awake()
@@ -99,7 +101,9 @@ public class GameManager : MonoBehaviour
     //player pressed Q on a dirty table. payout = coins for the dish that was served there.
     public void TableCleaned(bool servedAnomalyHere, int payout)
     {
-        AddCoins(servedAnomalyHere ? coinsServedAnomaly : payout);
+        int amount = servedAnomalyHere ? coinsServedAnomaly : payout;
+        AddCoins(amount);
+        Debug.Log("[Coins] Table cleaned: " + (amount >= 0 ? "+" : "") + amount + " (now " + Coins + ")");
     }
 
     //served the wrong dish to a normal customer.
@@ -130,6 +134,7 @@ public class GameManager : MonoBehaviour
     //player pressed F on customer
     public void Killed(bool wasAnomaly)
     {
+        if (wasAnomaly && AudioManager.Instance != null) AudioManager.Instance.PlaySquish();
         if (wasAnomaly) ChangeSanity(sanityKillAnomaly);
         else LoseSanity(sanityKillCustomer, "Killed a customer");
     }
@@ -150,6 +155,7 @@ public class GameManager : MonoBehaviour
         if (IsOver || amount == 0) return;
         Coins = Mathf.Max(0, Coins + amount);
         if (hud != null) hud.SetCoins(Coins);
+        if (amount > 0 && AudioManager.Instance != null) AudioManager.Instance.PlayCash();
     }
 
     // Returns false (and changes nothing) if the player can't afford it.
@@ -182,6 +188,7 @@ public class GameManager : MonoBehaviour
         mistakes++;
         GameAnalytics.Record("strikeAdded", "reason", reason);   //same event name as the strike system, so the dashboard keeps working
         Debug.Log("[Sanity] " + reason + " (-" + Mathf.RoundToInt(amount * 100f) + "%)");
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayOof();
         ChangeSanity(-amount);
     }
 
