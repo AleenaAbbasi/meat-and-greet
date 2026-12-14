@@ -47,7 +47,7 @@ public class KitchenCounter : MonoBehaviour, Interactable
         return false;   //counter full
     }
 
-    //E with empty hands: pick up a dish. E while holding a dish: put it back (if there is a free spot).
+    //press E with nothing in hand = pick up dish, press E while holding a dish = put it back (only if theres space)
     public bool CanInteract(PlayerController player)
     {
         if (player.holdingPlate) return player.heldDish >= 0 && HasSpace;
@@ -84,7 +84,7 @@ public class KitchenCounter : MonoBehaviour, Interactable
         slotRenderers[best].enabled = false;
     }
 
-    //puts the held dish on the free spot closest to the player. No meat is refunded, the dish just waits there again.
+    //puts the dish back on the closest empty spot. u dont get meat back, its just sitting there again
     void PutBack(PlayerController player)
     {
         int best = -1;

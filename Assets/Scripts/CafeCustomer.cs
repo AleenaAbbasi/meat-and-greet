@@ -133,7 +133,7 @@ public class CafeCustomer : MonoBehaviour, Interactable
         {
             timer -= Time.deltaTime;
             if (!order.served && waitSeconds > 0f)
-                order.patience = Mathf.Clamp01(timer / waitSeconds);   //drives the order card bar
+                order.patience = Mathf.Clamp01(timer / waitSeconds);   //this is what makes the order card bar go down
             if (timer <= 0f)
                 Leave();
         }
@@ -222,7 +222,7 @@ public class CafeCustomer : MonoBehaviour, Interactable
             spriteRenderer.sprite = frames[i];
     }
 
-    //safety net: however a customer disappears (killed, walked out), its order and order card go with it
+    //when customer is gone (killed or left) remove their order too so the card goes away
     void OnDestroy()
     {
         if (order != null) OrderManager.Remove(order);
