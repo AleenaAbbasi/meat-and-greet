@@ -1,27 +1,27 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-//the row of order cards at the top of the screen. Put this on the OrderBoard object inside the HUD.
-//a card appears when a customer orders and disappears when they are served or leave.
+//this is the row of order cards on top of the screen. its on the OrderBoard object in the HUD
+//when a customer orders a card pops up, when they get served or leave the card goes away
 public class OrderBoard : MonoBehaviour
 {
     public OrderCard cardPrefab;
-    public Transform cardParent;    //the object with the Horizontal Layout Group (can be this object)
+    public Transform cardParent;    //where the cards go (the thing with horizontal layout group, can just be this object)
 
     [Header("Bar colours")]
-    public Color fullColour = new Color(0.35f, 0.85f, 0.4f);   //green: lots of time left
-    public Color midColour = new Color(0.95f, 0.8f, 0.2f);     //yellow: half
-    public Color lowColour = new Color(0.9f, 0.25f, 0.2f);     //red: about to leave
+    public Color fullColour = new Color(0.35f, 0.85f, 0.4f);   //green = customer is chill
+    public Color midColour = new Color(0.95f, 0.8f, 0.2f);     //yellow = half time gone
+    public Color lowColour = new Color(0.9f, 0.25f, 0.2f);     //red = theyre about to leave
 
-    readonly Dictionary<Order, OrderCard> cards = new Dictionary<Order, OrderCard>();
-    readonly List<Order> gone = new List<Order>();
+    readonly Dictionary<Order, OrderCard> cards = new Dictionary<Order, OrderCard>();   //which card belongs to which order
+    readonly List<Order> gone = new List<Order>();   //orders whose card has to be removed this frame
 
     void Update()
     {
         if (cardPrefab == null) return;
         if (cardParent == null) cardParent = transform;
 
-        //game over: clear the board
+        //if game is over remove all cards
         if (GameManager.Instance != null && GameManager.Instance.IsOver)
         {
             foreach (OrderCard c in cards.Values)
@@ -30,7 +30,7 @@ public class OrderBoard : MonoBehaviour
             return;
         }
 
-        //new or still waiting orders: make sure they have a card, and update the bar
+        //every order thats still waiting gets a card (if it doesnt have one yet) and the bar gets updated
         foreach (Order order in OrderManager.Active)
         {
             if (order.served) continue;
@@ -44,7 +44,7 @@ public class OrderBoard : MonoBehaviour
             card.SetBar(order.patience, BarColour(order.patience));
         }
 
-        //served or gone orders: remove their card
+        //if the order got served or the customer left/got killed, remove its card
         gone.Clear();
         foreach (var pair in cards)
         {
@@ -60,6 +60,7 @@ public class OrderBoard : MonoBehaviour
         }
     }
 
+    //bar goes green -> yellow -> red as patience goes down
     Color BarColour(float amount)
     {
         return amount > 0.5f

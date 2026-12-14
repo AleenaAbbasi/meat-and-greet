@@ -15,14 +15,13 @@ public class CafeCustomerSpawner : MonoBehaviour
     public Tilemap floor;               
 
     public float firstDelay = 1f; //delay before 1st cusotmer spawn
-                                  //public float minGap = 2f;           //buffer time in seconds between customers
-                                  //public float maxGap = 5f;
+  
 
     [Header("Pace (start of round -> end of round)")]
-    public Vector2 gapAtStart = new Vector2(5f, 8f);    //seconds between customers (min, max) at the start
-    public Vector2 gapAtEnd = new Vector2(1.5f, 3f);    //and at the end
-    public float waitMultiplierAtStart = 1.5f;          //customers wait 1.5x their prefab's Wait Seconds
-    public float waitMultiplierAtEnd = 0.6f;            //and 0.6x near the end
+    public Vector2 gapAtStart = new Vector2(5f, 8f);    //gap between customers at start of round, slow
+    public Vector2 gapAtEnd = new Vector2(1.5f, 3f);    //gap near the end, way faster
+    public float waitMultiplierAtStart = 1.5f;          //at start customers wait longer (1.5x the wait seconds on the prefab)
+    public float waitMultiplierAtEnd = 0.6f;            //near the end they get impatient (0.6x)
 
 
     public Vector2 feetClearance = new Vector2(0.6f, 0.3f);
@@ -50,7 +49,7 @@ public class CafeCustomerSpawner : MonoBehaviour
             tables[i] = TableState.Clean;
 
         OrderManager.Clear(); //empty order list
-        //Debug.Log("[Table] All " + tables.Length + " tables are clean");
+        //Debug.Log("[Table] All " + tables.Length + " tables are clean"); lowk dont need console anymore because audios and table cards would coop
         timer = firstDelay;
 
         customersSpawned = 0;

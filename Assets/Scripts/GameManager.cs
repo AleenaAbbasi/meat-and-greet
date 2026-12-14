@@ -33,7 +33,7 @@ public class GameManager : MonoBehaviour
     public bool IsOver { get; private set; }
     public bool ShopOpen { get; private set; }
 
-    public float Progress => roundSeconds > 0f ? 1f - TimeLeft / roundSeconds : 0f;   //0 at round start, 1 at the end
+    public float Progress => roundSeconds > 0f ? 1f - TimeLeft / roundSeconds : 0f;   //how far the round is, 0 = just started, 1 = over
 
     int mistakes;   //sanity hits this round, sent to analytics as "strikes"
 
@@ -97,7 +97,6 @@ public class GameManager : MonoBehaviour
 
     //in gameplay options:
 
-    //player pressed Q on a dirty table.
     //player pressed Q on a dirty table. payout = coins for the dish that was served there.
     public void TableCleaned(bool servedAnomalyHere, int payout)
     {
