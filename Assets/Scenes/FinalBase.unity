@@ -1250,15 +1250,15 @@ MonoBehaviour:
     WASD
     / Arrows: move
 
-    E: pick up and serve
+    E: pick up,drop back, serve dish
 
     Q: clean table
 
-    F: kill
+    F:
+    kill
 
 
-    <b><color=5CC8FF>(PRESS
-    SPACE TO PLAY)</color></b>
+    <b><color=#5CC8FF>(PRESS SPACE TO PLAY)</color></b>
 
 
 '
@@ -1288,7 +1288,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 40
+  m_fontSize: 30.65
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -15670,7 +15670,8 @@ MonoBehaviour:
   blood: {fileID: 878558408571584629, guid: 5a86f554268654f9d97f11b02ed91468, type: 3}
   speed: 1.8
   firstArrival: 10
-  comeBackAfter: 15
+  minComeBackAfter: 15
+  maxComeBackAfter: 60
 --- !u!4 &250328353
 Transform:
   m_ObjectHideFlags: 0
@@ -26780,7 +26781,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b6807cb46d49f9549a994b2111e26cf8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  roundSeconds: 120
+  roundSeconds: 240
   startingCoins: 10
   coinsForCleanTable: 3
   coinsServedAnomaly: -3
@@ -27029,10 +27030,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 3:00
+  m_text: 4:00
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: e73a58f6e2794ae7b1b7e50b7fb811b0, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -30058,7 +30059,7 @@ MonoBehaviour:
   cash: {fileID: 8300000, guid: 52d6bb2097bad564eb18876623ee6473, type: 3}
   oof: {fileID: 8300000, guid: 03a7872c1391dc149a4f4a270391ed0d, type: 3}
   squish: {fileID: 8300000, guid: 9d0d9f386b0380d4793ecc6f5411c5a9, type: 3}
-  customerEnter: {fileID: 8300000, guid: 6648e904a6a1c6f49a2b65a26189f4ad, type: 3}
+  customerEnter: {fileID: 0}
   anomalyEnter: {fileID: 8300000, guid: 046636da544600a4194e775a99aa265b, type: 3}
   duckVolume: 0.1
   fadeBackSeconds: 1.5
@@ -31628,8 +31629,8 @@ RectTransform:
   m_Children:
   - {fileID: 1448348632}
   - {fileID: 541845208}
-  - {fileID: 1310455727}
   - {fileID: 1838178672}
+  - {fileID: 1310455727}
   - {fileID: 456403006}
   - {fileID: 1128081300}
   - {fileID: 136925451}

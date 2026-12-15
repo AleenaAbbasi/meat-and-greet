@@ -16,7 +16,9 @@ public class RatAnomaly : MonoBehaviour
     public GameObject blood;
     public float speed = 1.8f;
     public float firstArrival = 20f;
-    public float comeBackAfter = 40f;
+
+    public float minComeBackAfter = 15f;
+    public float maxComeBackAfter = 60f;
 
     enum State { Away, Lapping, Stealing, Escaping, Exiting }
     State state;
@@ -103,12 +105,11 @@ public class RatAnomaly : MonoBehaviour
         }
         GoToNextLapPoint();
     }
-
     void Escape()
     {
         counter.LoseStolenDish();
         if (GameManager.Instance != null) GameManager.Instance.AnomalyEscaped(false);
-        Hide(comeBackAfter);
+        Hide(Random.Range(minComeBackAfter, maxComeBackAfter));
     }
 
     public bool TryKill(Vector2 from, float range)
@@ -118,7 +119,7 @@ public class RatAnomaly : MonoBehaviour
         if (dish >= 0) counter.ReturnDish(dish);
         if (blood != null) Instantiate(blood, transform.position, Quaternion.identity);
         if (GameManager.Instance != null) GameManager.Instance.Killed(true);
-        Hide(comeBackAfter);
+        Hide(Random.Range(minComeBackAfter, maxComeBackAfter));
         return true;
     }
 
